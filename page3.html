@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8">
+		<title>Ma Liste d'Achats</title>
+		<style>
+			body {
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				background-color: #2c241d;
+				color: #fff;
+				margin: 0;
+				padding: 20px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			/* Navigation du haut (Accueil / Mes livres) - Arrondis et marron */
+			.nav-links {
+				display: flex;
+				gap: 10px;
+				margin-bottom: 10px;
+				width: 100%;
+				max-width: 1200px;
+			}
+
+			.nav-btn {
+				background-color: #3b2b20;
+				color: #e8cb9a;
+				border: 1px solid #e8cb9a;
+				padding: 6px 14px;
+				font-size: 13px;
+				font-weight: bold;
+				border-radius: 15px;
+				cursor: pointer;
+				text-decoration: none;
+				display: inline-block;
+				transition: background 0.3s, color 0.3s;
+			}
+
+			.nav-btn:hover {
+				background-color: #e8cb9a;
+				color: #2c241d;
+			}
+
+			h1 {
+				color: #f5efe6;
+				margin: 10px 0 20px 0;
+			}
+
+			.list-container {
+				width: 100%;
+				max-width: 800px;
+				background: #1a1410;
+				padding: 25px;
+				border-radius: 8px;
+				box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+			}
+
+			.wishlist-item {
+				background: #3e2723;
+				border: 1px solid #d4af37;
+				padding: 12px 15px;
+				border-radius: 6px;
+				margin-bottom: 12px;
+				font-size: 16px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.buy-btn {
+				background: #c0392b;
+				color: white;
+				border: none;
+				padding: 6px 12px;
+				border-radius: 4px;
+				cursor: pointer;
+				font-weight: bold;
+				transition: background 0.3s;
+			}
+
+			.buy-btn:hover {
+				background: #27ae60;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Liens de navigation du haut (identiques à la page collection) -->
+		<div class="nav-links">
+			<a href="index.html" class="nav-btn">Accueil</a>
+			<a href="page2.html" class="nav-btn">Mes livres</a>
+		</div>
+
+		<h1>🛒 Ma liste des tomes manquants</h1>
+
+		<div class="list-container" id="wishlist-container">
+			<!-- Les éléments manquants s'afficheront ici automatiquement -->
+		</div>
+
+		<script>
+			// Récupération des livres stockés
+			let books = JSON.parse(localStorage.getItem('my_books')) || [];
+			const container = document.getElementById('wishlist-container');
+
+			function renderWishlistPage() {
+				container.innerHTML = '';
+				let missingCount = 0;
+
+				books.forEach(book => {
+					if(book.tomes) {
+						book.tomes.forEach(tome => {
+							if(!tome.owned) {
+								missingCount++;
+								const item = document.createElement('div');
+								item.classList.add('wishlist-item');
+
+								const textSpan = document.createElement('span');
+								textSpan.innerHTML = `📚 <strong>${book.title}</strong> : ${tome.name}`;
+
+								const buyBtn = document.createElement('button');
+								buyBtn.classList.add('buy-btn');
+								buyBtn.textContent = "❌ Non acheté";
+
+								// Événement au clic pour marquer comme acheté
+								buyBtn.addEventListener('click', () => {
+									tome.owned = true; // On bascule le statut en possédé
+									localStorage.setItem('my_books', JSON.stringify(books)); // On sauvegarde
+									renderWishlistPage(); // On rafraîchit la liste (le livre disparaît)
+								});
+
+								item.appendChild(textSpan);
+								item.appendChild(buyBtn);
+								container.appendChild(item);
+							}
+						});
+					}
+				});
+
+				if(missingCount === 0) {
+					container.innerHTML = '<p style="text-align:center; color:#aaa; font-style:italic;">Aucun tome manquant pour le moment. Tout est complet ! 🎉</p>';
+				}
+			}
+
+			renderWishlistPage();
+		</script>
+	</body>
+</html>
